@@ -9,6 +9,7 @@
             "Triage Email and Links",
             "Unwrap Protected Links",
             "Analyse Email Headers",
+            "Guess Obfuscated Text",
             "Deobfuscate PowerShell",
             "Defang URL",
             "Fang URL",

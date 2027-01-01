@@ -62,6 +62,8 @@
     color: var(--soc-accent);
 }
 
+.soc-report td > a { white-space: nowrap; }
+
 .soc-report p,
 .soc-report ul {
     margin: 0;
@@ -91,6 +93,7 @@
     background-color: var(--soc-band-none);
 }
 
+.soc-band-plain { grid-template-columns: minmax(0, 1fr); }
 .soc-band.crit { background-color: var(--soc-band-crit); }
 .soc-band.warn { background-color: var(--soc-band-warn); }
 
@@ -226,6 +229,20 @@
     background-color: var(--soc-surface);
     font: 600 12px/1.5 "Public Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
     cursor: pointer;
+}
+
+.soc-copy-link {
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.soc-text {
+    max-height: 420px;
+    overflow: auto;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background-color: var(--soc-sunk);
+    white-space: pre-wrap;
 }
 
 .soc-copy:hover,

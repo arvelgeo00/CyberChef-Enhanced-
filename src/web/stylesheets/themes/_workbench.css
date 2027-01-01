@@ -289,6 +289,10 @@
     border-radius: var(--workbench-radius);
 }
 
+@media (max-width: 1180px) {
+    :root[class^="workbench"] #soc-actions .btn { padding: 8px 7px; }
+}
+
 :root[class^="workbench"] #soc-actions .btn:hover {
     border-color: var(--btn-default-hover-border-colour);
 }
