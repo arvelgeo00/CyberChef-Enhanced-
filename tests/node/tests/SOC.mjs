@@ -12,6 +12,8 @@ import { defang, extractIndicators, lookupRegistration, lookupReputation, refang
 import TriageEmailAndLinks from "../../../src/core/operations/TriageEmailAndLinks.mjs";
 import AnalyseEmailHeaders from "../../../src/core/operations/AnalyseEmailHeaders.mjs";
 import DeobfuscatePowerShell from "../../../src/core/operations/DeobfuscatePowerShell.mjs";
+import GuessObfuscatedText from "../../../src/core/operations/GuessObfuscatedText.mjs";
+import chef from "../../../src/node/index.mjs";
 
 const SAFELINK = "https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Flogin.evil-site.com%2Fa%3Fb%3D1%2B2%26c%3D3&data=05%7C02%7Cuser%40corp.com%7Cabc&sdata=xyz%3D&reserved=0";
 
@@ -206,6 +208,66 @@ TestRegister.addApiTests([
         assert.deepEqual(await reasons("spf=softfail; dkim=none"), [15]);
         assert.deepEqual(await reasons("spf=fail; dkim=pass; dmarc=pass"), []);
         assert.deepEqual(await reasons("spf=none; dkim=none; dmarc=none"), []);
+    }),
+
+    it("SOC: guesses how a text was hidden, with a recipe that gives the same result", async () => {
+        const url = "http://evil.example.com/a.exe",
+            command = "powershell -nop -w hidden -c IEX",
+            sentence = "The quick brown fox jumps over the lazy dog near the river bank",
+            greek = "\u0391\u03c5\u03c4\u03cc \u03b5\u03af\u03bd\u03b1\u03b9 \u03ad\u03bd\u03b1 \u03ba\u03c1\u03c5\u03c6\u03cc \u03bc\u03ae\u03bd\u03c5\u03bc\u03b1",
+            bytes = text => Buffer.from(text, "utf8"),
+            xor = (text, key) => Buffer.from(bytes(text).map((b, i) => b ^ key[i % key.length])),
+            base64 = data => Buffer.from(data).toString("base64"),
+            reverse = text => Array.from(text).reverse().join("");
+
+        for (const [expected, hidden] of [
+            [url, base64(url)],
+            [url, base64(base64(base64(url)))],
+            [url, reverse(base64(url))],
+            [url, chef.ROT13(base64(url)).toString()],
+            [url, "uggc://rivy.rknzcyr.pbz/n.rkr"],
+            [url, `var p = atob("${base64(url)}"); run(p);`],
+            [url, `document.write(String.fromCharCode(${Array.from(bytes(url)).join(",")}));`],
+            [url, Array.from(bytes(url)).map(b => "\\x" + b.toString(16)).join("")],
+            [command, Array.from(bytes(command)).map(b => b.toString(8).padStart(3, "0")).join(" ")],
+            [command, Array.from(bytes(command)).map(b => b.toString(2).padStart(8, "0")).join(" ")],
+            [command, base64(Buffer.from(command, "utf16le"))],
+            [command, base64(xor(command, [0x5a]))],
+            [sentence, base64(zlib.gzipSync(sentence))],
+            [sentence, base64(zlib.deflateRawSync(sentence))],
+            [sentence, xor(sentence.repeat(3), [0x13, 0x37, 0xc0, 0xde]).toString("hex")],
+            [url, xor(url, bytes("secret")).toString("hex")],
+            [greek, base64(greek)],
+            [greek, xor(greek, [0xa7]).toString("hex")]
+        ]) {
+            const {guesses} = new GuessObfuscatedText().run(new Uint8Array(bytes(hidden)).buffer, [""]);
+            assert.ok(guesses.length, `No guess for ${hidden}`);
+            assert.ok(guesses[0].text.startsWith(expected), `${hidden} gave ${guesses[0].text}`);
+            const baked = await chef.bake(hidden, guesses[0].recipe);
+            assert.equal(Buffer.from(await baked.get("array buffer")).toString("utf8").trim(), guesses[0].text.trim());
+        }
+    }),
+
+    it("SOC: does not claim to decode what can't be guessed", () => {
+        const op = new GuessObfuscatedText(),
+            guess = text => op.run(new Uint8Array(Buffer.from(text)).buffer, [""]);
+        assert.ok(guess("5f4dcc3b5aa765d61d8327deb882cf99").hint.includes("MD5"));
+        assert.deepEqual(guess("5f4dcc3b5aa765d61d8327deb882cf99").guesses, []);
+        assert.deepEqual(guess("q83vASNFZ4mrze8BI0VniZf8x2mPqL0eYw==").guesses, []);
+        const plain = guess("Hello, the meeting is at ten in the large room.");
+        assert.deepEqual(plain.guesses, []);
+        assert.ok(plain.readable);
+        assert.deepEqual(guess("").guesses, []);
+        // Unpacks to 50 MB
+        assert.deepEqual(guess(zlib.gzipSync(Buffer.alloc(50000000)).toString("base64")).guesses, []);
+    }),
+
+    it("SOC: an expected word decides between guesses", () => {
+        const op = new GuessObfuscatedText(),
+            {guesses} = op.run(new Uint8Array(Buffer.from("Khoor")).buffer, ["hello"]);
+        assert.equal(guesses[0].text, "Hello");
+        assert.deepEqual(guesses[0].recipe, [{op: "ROT13", args: [true, true, false, 23]}]);
+        assert.ok(op.present({guesses, hint: "", readable: false}).includes("Letters rotated by 23"));
     }),
 
     it("SOC: triage has buttons that copy the domains, normal and defanged", async () => {

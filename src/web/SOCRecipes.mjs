@@ -28,5 +28,9 @@ export const SOC_RECIPES = [
     {
         name: "Suspicious PowerShell command: list its links, defanged",
         recipe: "Deobfuscate_PowerShell(false)\nTriage_Email_and_Links(false,false,false,25,'')"
+    },
+    {
+        name: "Unknown text: guess how it was hidden",
+        recipe: "Guess_Obfuscated_Text('')"
     }
 ];
