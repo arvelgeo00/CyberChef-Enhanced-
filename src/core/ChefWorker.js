@@ -68,6 +68,9 @@ self.addEventListener("message", function(e) {
             // imported into an inline worker.
             self.docURL = r.data;
             break;
+        case "moduleSource":
+            receiveModule(r.data);
+            break;
         case "highlight":
             calculateHighlights(
                 r.data.recipeConfig,
@@ -96,9 +99,11 @@ self.addEventListener("message", function(e) {
  * @param {Object} data
  */
 async function bake(data) {
-    // Ensure the relevant modules are loaded
-    self.loadRequiredModules(data.recipeConfig);
     try {
+        // Ensure the relevant modules are loaded
+        const loading = self.loadRequiredModules(data.recipeConfig);
+        if (loading) await loading;
+
         self.inputNum = data.inputNum === undefined ? -1 : data.inputNum;
         const response = await self.chef.bake(
             data.input,          // The user's input
@@ -202,21 +207,92 @@ async function calculateHighlights(recipeConfig, direction, pos) {
 
 
 /**
+ * Modules that the page has been asked for, with the functions that settle each request.
+ */
+const moduleRequests = {};
+
+
+/**
+ * Asks the page for a module. Used when the app is opened from disk, because browsers don't let a
+ * worker import scripts from file:// URLs.
+ *
+ * @param {string} module
+ * @returns {Promise}
+ */
+function requestModule(module) {
+    if (!moduleRequests[module]) {
+        const request = moduleRequests[module] = {};
+        request.promise = new Promise((resolve, reject) => {
+            request.resolve = resolve;
+            request.reject = reject;
+        });
+        self.postMessage({
+            action: "moduleRequest",
+            data: { module }
+        });
+    }
+    return moduleRequests[module].promise;
+}
+
+
+/**
+ * Imports a module that the page has sent.
+ *
+ * @param {Object} data
+ * @param {string} data.module
+ * @param {string} [data.source]
+ * @param {string} [data.error]
+ */
+function receiveModule(data) {
+    const request = moduleRequests[data.module];
+    if (!request) return;
+    delete moduleRequests[data.module];
+
+    if (data.error) {
+        request.reject(new Error(data.error));
+        return;
+    }
+
+    const url = URL.createObjectURL(new Blob([data.source], {type: "text/javascript"}));
+    try {
+        self.importScripts(url);
+        request.resolve();
+    } catch (err) {
+        request.reject(err);
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+
+
+/**
  * Checks that all required modules are loaded and loads them if not.
  *
  * @param {Object} recipeConfig
+ * @returns {Promise|undefined} A promise if the modules are still loading, which only happens when
+ *     the app is opened from disk
  */
 self.loadRequiredModules = function(recipeConfig) {
+    const requests = [];
+
     recipeConfig.forEach(op => {
         const module = self.OperationConfig[op.op].module;
 
         if (!(module in OpModules)) {
             log.info(`Loading ${module} module`);
             self.sendStatusMessage(`Loading ${module} module`);
+            if (self.docURL.startsWith("file:")) {
+                requests.push(requestModule(module));
+                return;
+            }
             self.importScripts(`${self.docURL}/modules/${module}.js`); // lgtm [js/client-side-unvalidated-url-redirection]
             self.sendStatusMessage("");
         }
     });
+
+    if (requests.length) {
+        return Promise.all(requests).then(() => self.sendStatusMessage(""));
+    }
 };
 
 
