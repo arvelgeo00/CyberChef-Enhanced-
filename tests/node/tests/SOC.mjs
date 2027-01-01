@@ -187,6 +187,23 @@ TestRegister.addApiTests([
         assert.ok(!requested.some(u => /login|invoice|b=1/.test(u)), requested.join("\n"));
     })),
 
+    it("SOC: triage explains its verdict", () => withFetch(network, async () => {
+        const op = new TriageEmailAndLinks(),
+            bad = (await op.run(EMAIL, [true, true, false, 25, ""])).verdict,
+            fine = (await op.run("https://fine.com/", [true, true, false, 25, ""])).verdict;
+        assert.equal(bad.label, "Malicious");
+        assert.equal(bad.score, 100);
+        assert.deepEqual(bad.reasons.map(reason => reason.points), [70, 25, 25, 15]);
+        assert.deepEqual(fine, {label: "Nothing found", score: 0, reasons: []});
+    })),
+
+    it("SOC: triage shows a failed lookup", () => withFetch(() => [500, null], async () => {
+        const op = new TriageEmailAndLinks(),
+            html = op.present(await op.run("https://fine.com/", [true, true, false, 25, ""]));
+        assert.ok(html.includes("Cloudflare malware filter: 1 failed"));
+        assert.ok(html.includes("does not mean that the email is safe"));
+    })),
+
     it("SOC: triage sends nothing when the lookups are off", () => withFetch(network, async requested => {
         const op = new TriageEmailAndLinks(),
             html = op.present(await op.run(EMAIL, [false, false, false, 25, ""]));

@@ -12,6 +12,7 @@
 @import "./themes/_geocities.css";
 @import "./themes/_solarizedDark.css";
 @import "./themes/_solarizedLight.css";
+@import "./themes/_workbench.css";
 
 /* Utilities */
 @import "./utils/_overrides.css";
@@ -38,3 +39,4 @@
 /* Operations */
 @import "./operations/diff.css";
 @import "./operations/json.css";
+@import "./operations/soc.css";

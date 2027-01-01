@@ -138,6 +138,7 @@ class Manager {
         document.getElementById("save-link-recipe-checkbox").addEventListener("change", this.controls.slrCheckChange.bind(this.controls));
         document.getElementById("save-link-input-checkbox").addEventListener("change", this.controls.sliCheckChange.bind(this.controls));
         document.getElementById("load").addEventListener("click", this.controls.loadClick.bind(this.controls));
+        document.getElementById("soc-actions").addEventListener("click", this.controls.socActionClick.bind(this.controls));
         document.getElementById("load-delete-button").addEventListener("click", this.controls.loadDeleteClick.bind(this.controls));
         document.getElementById("load-name").addEventListener("change", this.controls.loadNameChange.bind(this.controls));
         document.getElementById("load-button").addEventListener("click", this.controls.loadButtonClick.bind(this.controls));

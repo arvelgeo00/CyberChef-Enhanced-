@@ -3,7 +3,7 @@
  */
 
 import Operation from "../Operation.mjs";
-import Utils from "../Utils.mjs";
+import { esc, ioc, panel, pill, report, table, virusTotal } from "../lib/SOCReport.mjs";
 import {
     defang, extractIndicators, forEachLimited, lookupRegistration, lookupReputation, virusTotalLink
 } from "../lib/SOC.mjs";
@@ -88,21 +88,24 @@ class TriageEmailAndLinks extends Operation {
             })
         ]);
 
+        const domains = result.domains.map(d => ({
+            value: d.host,
+            defanged: defang(d.host),
+            type: d.type,
+            registrable: d.registrable,
+            foundIn: d.sources,
+            notes: d.notes,
+            registration: d.lookup && registration[d.registrable] || null,
+            reputation: d.lookup && reputation[reputationName(d)] || null,
+            virusTotal: virusTotalLink(d)
+        }));
+
         return {
+            verdict: this.assess(domains),
             subject: result.subject,
             from: result.from,
             attachments: result.attachments,
-            domains: result.domains.map(d => ({
-                value: d.host,
-                defanged: defang(d.host),
-                type: d.type,
-                registrable: d.registrable,
-                foundIn: d.sources,
-                notes: d.notes,
-                registration: d.lookup && registration[d.registrable] || null,
-                reputation: d.lookup && reputation[reputationName(d)] || null,
-                virusTotal: virusTotalLink(d)
-            })),
+            domains,
             urls: result.urls.map(u => ({
                 value: u.url,
                 defanged: defang(u.url),
@@ -119,7 +122,57 @@ class TriageEmailAndLinks extends Operation {
     }
 
     /**
-     * Displays the result as tables.
+     * Scores the findings from 0 to 100. Each kind of sign counts once, however many domains show it.
+     *
+     * @param {Object[]} domains
+     * @returns {{label: string, score: number, reasons: Object[]}}
+     */
+    assess(domains) {
+        const reasons = [];
+        const add = (points, test, label) => {
+            const found = domains.find(test);
+            if (found) reasons.push({points, label: label(found)});
+        };
+        const note = text => d => d.notes.some(n => n.startsWith(text));
+        const sender = name => domains.find(d => d.foundIn.includes(name));
+
+        add(70, d => d.reputation?.status === "blocked", d => `Cloudflare blocks ${d.defanged} as malicious`);
+        add(25, d => this.isNew(d), d => `${defang(d.registrable)} was created ${d.registration.ageDays} days ago`);
+        add(25, note("Link text shows"), d => `A link shows another site but goes to ${d.defanged}`);
+        add(25, note("Text before @"), d => `A link hides its real host, ${d.defanged}`);
+        add(15, note("Punycode"), d => `${d.defanged} uses look-alike characters (punycode)`);
+
+        const from = sender("From"), replyTo = sender("Reply-To");
+        if (from && replyTo && from.registrable !== replyTo.registrable) {
+            reasons.push({points: 15, label: `Replies go to another domain, ${replyTo.defanged}`});
+        }
+
+        const score = Math.min(100, reasons.reduce((sum, r) => sum + r.points, 0)),
+            label = score >= 70 ? "Malicious" : score >= 30 ? "Suspicious" : score > 0 ? "Minor signs" : "Nothing found";
+        return {label, score, reasons};
+    }
+
+    /**
+     * @param {Object} domain
+     * @returns {boolean}
+     */
+    isNew(domain) {
+        const reg = domain.registration;
+        return reg?.status === "found" && !reg.parent && reg.ageDays < NEW_DOMAIN_DAYS;
+    }
+
+    /**
+     * How high a domain goes in the report.
+     *
+     * @param {Object} domain
+     * @returns {number}
+     */
+    concern(domain) {
+        return (domain.reputation?.status === "blocked" ? 4 : 0) + (this.isNew(domain) ? 2 : 0) + (domain.notes.length ? 1 : 0);
+    }
+
+    /**
+     * Displays the result as a report.
      *
      * @param {JSON} data
      * @returns {html}
@@ -127,75 +180,96 @@ class TriageEmailAndLinks extends Operation {
     present(data) {
         if (!data.domains.length && !data.urls.length) return "No domains or links found.";
 
-        const esc = str => Utils.escapeHtml(String(str));
-        const row = cells => `<tr>${cells.map(c => `<td style="white-space: normal; overflow-wrap: anywhere;">${c}</td>`).join("")}</tr>`;
-        const table = (headings, rows) => `<table class="table table-hover table-sm table-bordered" style="table-layout: auto;"><thead><tr>${headings.map(h => `<th style="white-space: nowrap;">${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
-        const link = url => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">VirusTotal</a>`;
-        const {age, reputation, fullHost, skipped} = data.lookups;
-        let html = "";
+        const {verdict, lookups: {age, reputation, fullHost, skipped}} = data,
+            level = verdict.score >= 70 ? "crit" : verdict.score >= 30 ? "warn" : "",
+            worstFirst = [...data.domains].sort((a, b) => this.concern(b) - this.concern(a)),
+            count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`,
+            meta = [
+                data.from && `<b>From</b> ${esc(data.from)}`,
+                data.subject && `<b>Subject</b> ${esc(data.subject)}`,
+                data.attachments.length && `<b>Attachments</b> ${esc(data.attachments.join(", "))}`,
+                `${count(data.domains.length, "domain")}, ${count(data.urls.length, "link")}`
+            ].filter(Boolean);
 
-        if (data.from) html += `<b>From:</b> ${esc(data.from)}<br>`;
-        if (data.subject) html += `<b>Subject:</b> ${esc(data.subject)}<br>`;
-        if (data.attachments.length) html += `<b>Attachments:</b> ${data.attachments.map(esc).join(", ")}<br>`;
+        const band = `<section class="soc-band ${level}">
+            <div><div class="soc-verdict">${esc(verdict.label)}</div><div class="soc-band-meta">${meta.join("<br>")}</div></div>
+            <div><div class="soc-score">${verdict.score}<small> / 100 risk</small></div>
+            <div class="soc-ruler" aria-hidden="true"><i></i><i></i><i></i><b style="left: ${verdict.score}%"></b></div>
+            <div class="soc-zones"><span>Low</span><span>Suspicious</span><span>Malicious</span></div></div>
+        </section>`;
 
-        const headings = ["Domain", "Defanged"];
-        if (age) headings.push("Created");
-        if (reputation) headings.push("Reputation");
-        headings.push("Look up", "Found in", "Notes");
+        const why = verdict.reasons.length ? panel("Why this score", verdict.reasons.map(r =>
+            `<div class="soc-why"><span>${esc(r.label)}</span><i style="width: ${Math.min(100, r.points / 70 * 100)}%"></i><b>+${r.points}</b></div>`
+        ).join("")) : "";
 
-        html += `<h5>Domains (${data.domains.length})</h5>` + table(headings, data.domains.map(d => {
-            const cells = [esc(d.value), esc(d.defanged)];
-            if (age) cells.push(this.formatAge(d, esc));
-            if (reputation) cells.push(this.formatReputation(d, esc));
-            cells.push(link(d.virusTotal), esc(d.foundIn.join(", ")), d.notes.map(n => `⚠ ${esc(n)}`).join("<br>"));
-            return row(cells);
-        }));
-
-        if (skipped > 0) html += `<p>⚠ ${skipped} more domains were not looked up, because of the maximum that is set.</p>`;
-
-        if (data.urls.length) {
-            html += `<h5>Links (${data.urls.length})</h5>` + table(
+        return report([
+            band,
+            this.formatSources(data),
+            why,
+            panel(`Domains (${data.domains.length})`, worstFirst.map(d => this.formatDomain(d, age, reputation)).join("")),
+            skipped > 0 && `<p>${pill(`${skipped} more domains were not looked up, because of the maximum that is set`, "warn")}</p>`,
+            data.urls.length && panel(`Links (${data.urls.length})`, table(
                 ["Link", "Defanged", "Look up", "Unwrapped from"],
-                data.urls.map(u => row([esc(u.value), esc(u.defanged), link(u.virusTotal), esc(u.unwrappedFrom.join(", "))]))
-            );
-        }
+                data.urls.map(u => [ioc(u.value), ioc(u.defanged), virusTotal(u.virusTotal), esc(u.unwrappedFrom.join(", "))])
+            )),
+            `<p class="soc-muted">${!age && !reputation ? "Nothing was sent out." :
+                reputation && fullHost ? "Full host names were sent to Cloudflare." : "Only registrable domains were sent."}
+            ${verdict.score < 30 ? "A low score does not mean that the email is safe." : ""}</p>`
+        ]);
+    }
 
-        const lookups = [];
-        if (age) lookups.push("domain age from each domain's registry (RDAP)");
-        if (reputation) lookups.push("reputation from Cloudflare's malware-filtering DNS");
-        html += lookups.length ?
-            `<p><small>Sources: ${lookups.join(", ")}. ${reputation && fullHost ? "Full host names were sent to Cloudflare" : "Only registrable domains were sent"}. "Not on the blocklist" does not mean safe.</small></p>` :
-            "<p><small>Nothing was sent out.</small></p>";
-
-        return html;
+    /**
+     * Shows which sources were asked, and whether they answered.
+     *
+     * @param {JSON} data
+     * @returns {html}
+     */
+    formatSources(data) {
+        const chip = (name, asked, key) => {
+            const results = data.domains.map(d => d[key]).filter(Boolean),
+                failed = results.filter(r => r.status === "error").length;
+            if (!asked) return `<span class="soc-chip">${name}: off</span>`;
+            if (failed) return `<span class="soc-chip warn">${name}: ${failed} failed</span>`;
+            return `<span class="soc-chip good">${name}</span>`;
+        };
+        return `<div class="soc-chips">${chip("Domain registries (RDAP)", data.lookups.age, "registration")}${chip("Cloudflare malware filter", data.lookups.reputation, "reputation")}<span class="soc-chip">VirusTotal: open from the links</span></div>`;
     }
 
     /**
      * @param {Object} domain
-     * @param {Function} esc
+     * @param {boolean} age - Whether ages were looked up
+     * @param {boolean} reputation - Whether reputations were looked up
      * @returns {html}
      */
-    formatAge(domain, esc) {
+    formatDomain(domain, age, reputation) {
+        const pills = [];
+        if (age && domain.registration) pills.push(this.formatAge(domain));
+        if (reputation && domain.reputation) {
+            const {status, message} = domain.reputation;
+            pills.push(pill(message, status === "blocked" ? "crit" : status === "error" ? "warn" : ""));
+        }
+        pills.push(...domain.notes.map(n => pill(n, "warn")));
+
+        return `<div class="soc-item">
+            <div class="soc-item-head">${ioc(domain.value)}${virusTotal(domain.virusTotal)}</div>
+            <div>${ioc(domain.defanged)} <span class="soc-muted">in ${esc(domain.foundIn.join(", "))}</span></div>
+            ${pills.length ? `<div class="soc-chips">${pills.join("")}</div>` : ""}
+        </div>`;
+    }
+
+    /**
+     * @param {Object} domain
+     * @returns {html}
+     */
+    formatAge(domain) {
         const reg = domain.registration;
-        if (!reg) return "-";
-        if (reg.status !== "found") return esc(reg.message);
+        if (reg.status !== "found") return pill(reg.message, reg.status === "error" ? "warn" : "");
 
         const days = reg.ageDays,
             age = days < 60 ? `${days} day${days === 1 ? "" : "s"}` : days < 730 ? `${Math.floor(days / 30.44)} months` : `${Math.floor(days / 365.25)} years`,
-            text = `${esc(reg.created.slice(0, 10))} (${age})`;
-        if (reg.parent) return `${text}<br><small>Age of ${esc(reg.name)}, which hosts this site</small>`;
-        return days < NEW_DOMAIN_DAYS ? `<b>⚠ NEW: ${text}</b>` : text;
-    }
-
-    /**
-     * @param {Object} domain
-     * @param {Function} esc
-     * @returns {html}
-     */
-    formatReputation(domain, esc) {
-        const rep = domain.reputation;
-        if (!rep) return "-";
-        return rep.status === "blocked" ? `<b>⚠ ${esc(rep.message)}</b>` : esc(rep.message);
+            text = `${reg.created.slice(0, 10)} (${age})`;
+        if (reg.parent) return pill(`Hosted on ${reg.name}, created ${text}`);
+        return this.isNew(domain) ? pill(`NEW: ${text}`, "crit") : pill(`Created ${text}`);
     }
 
 }
