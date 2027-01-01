@@ -314,6 +314,13 @@
     overflow: hidden;
 }
 
+/* Their borders keep collapsed panes from reaching zero width, which would push the output off the page */
+:root[class^="workbench"] .output-maximised #operations,
+:root[class^="workbench"] .output-maximised #recipe,
+:root[class^="workbench"] .output-maximised #input {
+    border-width: 0;
+}
+
 :root[class^="workbench"] .gutter {
     background-color: var(--banner-bg-colour);
 }

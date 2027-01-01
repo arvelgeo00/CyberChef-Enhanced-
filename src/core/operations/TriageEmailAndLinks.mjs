@@ -3,7 +3,7 @@
  */
 
 import Operation from "../Operation.mjs";
-import { esc, ioc, panel, pill, report, table, virusTotal } from "../lib/SOCReport.mjs";
+import { copyable, copyAll, esc, panel, pill, report, table, virusTotal } from "../lib/SOCReport.mjs";
 import {
     defang, extractIndicators, forEachLimited, lookupRegistration, lookupReputation, parseAuthentication, parseEmail,
     virusTotalLink
@@ -219,12 +219,12 @@ class TriageEmailAndLinks extends Operation {
             band,
             this.formatSources(data),
             why,
-            panel(`Domains (${data.domains.length})`, worstFirst.map(d => this.formatDomain(d, age, reputation)).join("")),
+            panel(`Domains (${data.domains.length})`, worstFirst.map(d => this.formatDomain(d, age, reputation)).join(""), copyAll(worstFirst)),
             skipped > 0 && `<p>${pill(`${skipped} more domains were not looked up, because of the maximum that is set`, "warn")}</p>`,
             data.urls.length && panel(`Links (${data.urls.length})`, table(
                 ["Link", "Defanged", "Look up", "Unwrapped from"],
-                data.urls.map(u => [ioc(u.value), ioc(u.defanged), virusTotal(u.virusTotal), esc(u.unwrappedFrom.join(", "))])
-            )),
+                data.urls.map(u => [copyable(u.value), copyable(u.defanged), virusTotal(u.virusTotal), esc(u.unwrappedFrom.join(", "))])
+            ), copyAll(data.urls)),
             `<p class="soc-muted">${!age && !reputation ? "Nothing was sent out." :
                 reputation && fullHost ? "Full host names were sent to Cloudflare." : "Only registrable domains were sent."}
             ${verdict.score < 30 ? "A low score does not mean that the email is safe." : ""}</p>`
@@ -270,8 +270,8 @@ class TriageEmailAndLinks extends Operation {
         pills.push(...domain.notes.map(n => pill(n, "warn")));
 
         return `<div class="soc-item">
-            <div class="soc-item-head">${ioc(domain.value)}${virusTotal(domain.virusTotal)}</div>
-            <div>${ioc(domain.defanged)} <span class="soc-muted">in ${esc(domain.foundIn.join(", "))}</span></div>
+            <div class="soc-item-head">${copyable(domain.value)}${virusTotal(domain.virusTotal)}</div>
+            <div>${copyable(domain.defanged)} <span class="soc-muted">in ${esc(domain.foundIn.join(", "))}</span></div>
             ${pills.length ? `<div class="soc-chips">${pills.join("")}</div>` : ""}
         </div>`;
     }

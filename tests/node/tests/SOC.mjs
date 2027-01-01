@@ -208,6 +208,14 @@ TestRegister.addApiTests([
         assert.deepEqual(await reasons("spf=none; dkim=none; dmarc=none"), []);
     }),
 
+    it("SOC: triage has buttons that copy the domains, normal and defanged", async () => {
+        const op = new TriageEmailAndLinks(),
+            html = op.present(await op.run("https://a.com/?x=\"1 https://b.com/", [false, false, false, 25, ""]));
+        for (const text of ["a.com", "a[.]com", "a.com\nb.com", "a[.]com\nb[.]com"]) {
+            assert.ok(html.includes(`data-copy="${text}"`), text);
+        }
+    }),
+
     it("SOC: triage shows a failed lookup", () => withFetch(() => [500, null], async () => {
         const op = new TriageEmailAndLinks(),
             html = op.present(await op.run("https://fine.com/", [true, true, false, 25, ""]));

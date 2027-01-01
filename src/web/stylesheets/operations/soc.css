@@ -201,8 +201,39 @@
     background-color: var(--soc-surface);
 }
 
+.soc-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-bottom: 10px;
+}
+
+.soc-copyable {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+.soc-copy {
+    flex: none;
+    padding: 1px 8px;
+    border: 1px solid var(--soc-rule-strong);
+    border-radius: 6px;
+    color: var(--soc-ink);
+    background-color: var(--soc-surface);
+    font: 600 12px/1.5 "Public Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+    cursor: pointer;
+}
+
+.soc-copy:hover,
+.soc-copy:focus-visible { border-color: var(--soc-accent); color: var(--soc-accent); }
+.soc-copy.copied { border-color: var(--soc-good); color: var(--soc-good); }
+
 .soc-panel h2 {
-    margin: 0 0 10px;
+    margin: 0;
     font: 650 15px/1.2 "Archivo Variable", "Arial Narrow", system-ui, sans-serif;
     font-stretch: 88%;
     letter-spacing: .01em;
