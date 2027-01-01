@@ -5,7 +5,7 @@
 import Operation from "../Operation.mjs";
 import OperationError from "../errors/OperationError.mjs";
 import { esc, ioc, panel, pill, report, table, virusTotal } from "../lib/SOCReport.mjs";
-import { decodeWords, getHeader, parseAddress, parseEmail, parseHeaderBlock, registrableDomain } from "../lib/SOC.mjs";
+import { decodeWords, getHeader, parseAddress, parseAuthentication, parseEmail, parseHeaderBlock, registrableDomain } from "../lib/SOC.mjs";
 
 const PRIVATE_IP = /^(?:10\.|127\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|::1$|f[cd][\da-f]{2}:|fe80:)/i;
 
@@ -44,7 +44,7 @@ class AnalyseEmailHeaders extends Operation {
         const from = parseAddress(getHeader(headers, "From")),
             replyTo = parseAddress(getHeader(headers, "Reply-To")),
             returnPath = parseAddress(getHeader(headers, "Return-Path")),
-            authentication = this.parseAuthentication(headers),
+            authentication = parseAuthentication(headers),
             hops = this.parseHops(headers),
             findings = [];
 
@@ -81,31 +81,6 @@ class AnalyseEmailHeaders extends Operation {
         }
 
         return {summary, authentication, findings, hops};
-    }
-
-    /**
-     * Reads the results that the receiving server added. Later headers may come from the sender.
-     *
-     * @param {Object[]} headers
-     * @returns {Object}
-     */
-    parseAuthentication(headers) {
-        const value = getHeader(headers, "Authentication-Results"),
-            result = {server: "", spf: "", dkim: "", dmarc: ""};
-        if (value) {
-            const first = value.split(";")[0].trim();
-            result.server = first.includes("=") ? "" : first.split(/\s/)[0];
-            for (const method of ["spf", "dkim", "dmarc"]) {
-                const all = Array.from(value.matchAll(new RegExp(`(?:^|[;\\s])${method}\\s*=\\s*([a-z]+)`, "gi")), m => m[1].toLowerCase());
-                // A message can have several DKIM signatures, and one that passes is enough
-                result[method] = all.includes("pass") ? "pass" : all[0] || "";
-            }
-        }
-        if (!result.spf) {
-            const spf = /^\s*([a-z]+)/i.exec(getHeader(headers, "Received-SPF"));
-            if (spf) result.spf = spf[1].toLowerCase();
-        }
-        return result;
     }
 
     /**

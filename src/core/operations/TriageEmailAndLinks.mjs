@@ -5,7 +5,8 @@
 import Operation from "../Operation.mjs";
 import { esc, ioc, panel, pill, report, table, virusTotal } from "../lib/SOCReport.mjs";
 import {
-    defang, extractIndicators, forEachLimited, lookupRegistration, lookupReputation, virusTotalLink
+    defang, extractIndicators, forEachLimited, lookupRegistration, lookupReputation, parseAuthentication, parseEmail,
+    virusTotalLink
 } from "../lib/SOC.mjs";
 
 const NEW_DOMAIN_DAYS = 30;
@@ -69,7 +70,8 @@ class TriageEmailAndLinks extends Operation {
     async run(input, args) {
         const [checkAge, checkReputation, fullHost, maxLookups, ignore] = args,
             ignored = ignore.toLowerCase().split(/[\s,;]+/).filter(Boolean),
-            result = extractIndicators(input, ignored);
+            result = extractIndicators(input, ignored),
+            {spf, dkim, dmarc} = parseAuthentication(parseEmail(input).headers);
 
         const found = result.domains.filter(d => d.lookup).map(d => d.registrable),
             unique = Array.from(new Set(found)),
@@ -101,10 +103,11 @@ class TriageEmailAndLinks extends Operation {
         }));
 
         return {
-            verdict: this.assess(domains),
+            verdict: this.assess(domains, {spf, dkim, dmarc}),
             subject: result.subject,
             from: result.from,
             attachments: result.attachments,
+            authentication: {spf, dkim, dmarc},
             domains,
             urls: result.urls.map(u => ({
                 value: u.url,
@@ -125,9 +128,10 @@ class TriageEmailAndLinks extends Operation {
      * Scores the findings from 0 to 100. Each kind of sign counts once, however many domains show it.
      *
      * @param {Object[]} domains
+     * @param {Object} authentication - The SPF, DKIM and DMARC results, empty where there is none
      * @returns {{label: string, score: number, reasons: Object[]}}
      */
-    assess(domains) {
+    assess(domains, {spf, dkim, dmarc}) {
         const reasons = [];
         const add = (points, test, label) => {
             const found = domains.find(test);
@@ -146,6 +150,15 @@ class TriageEmailAndLinks extends Operation {
         if (from && replyTo && from.registrable !== replyTo.registrable) {
             reasons.push({points: 15, label: `Replies go to another domain, ${replyTo.defanged}`});
         }
+
+        // DMARC builds on SPF and DKIM, so together they count once. Forwarding and mailing lists can
+        // break all three, so this alone stays below "Suspicious".
+        if (dmarc === "fail") {
+            reasons.push({points: 25, label: `The sender's domain failed DMARC (SPF ${spf || "not found"}, DKIM ${dkim || "not found"})`});
+        } else if (dmarc !== "pass" && (/^(fail|softfail)$/.test(spf) || dkim === "fail")) {
+            reasons.push({points: 15, label: `The sender failed authentication (SPF ${spf || "not found"}, DKIM ${dkim || "not found"})`});
+        }
+        reasons.sort((a, b) => b.points - a.points);
 
         const score = Math.min(100, reasons.reduce((sum, r) => sum + r.points, 0)),
             label = score >= 70 ? "Malicious" : score >= 30 ? "Suspicious" : score > 0 ? "Minor signs" : "Nothing found";
@@ -232,7 +245,13 @@ class TriageEmailAndLinks extends Operation {
             if (failed) return `<span class="soc-chip warn">${name}: ${failed} failed</span>`;
             return `<span class="soc-chip good">${name}</span>`;
         };
-        return `<div class="soc-chips">${chip("Domain registries (RDAP)", data.lookups.age, "registration")}${chip("Cloudflare malware filter", data.lookups.reputation, "reputation")}<span class="soc-chip">VirusTotal: open from the links</span></div>`;
+        const results = Object.entries(data.authentication).filter(([, result]) => result),
+            passed = data.authentication.dmarc === "pass",
+            failed = results.some(([, result]) => /^(fail|softfail)$/.test(result)),
+            authentication = results.length ?
+                `<span class="soc-chip ${passed ? "good" : failed ? "warn" : ""}">${esc(results.map(([name, result]) => `${name.toUpperCase()} ${result}`).join(", "))}</span>` :
+                `<span class="soc-chip">SPF, DKIM, DMARC: no results in the input</span>`;
+        return `<div class="soc-chips">${authentication}${chip("Domain registries (RDAP)", data.lookups.age, "registration")}${chip("Cloudflare malware filter", data.lookups.reputation, "reputation")}<span class="soc-chip">VirusTotal: open from the links</span></div>`;
     }
 
     /**

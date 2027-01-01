@@ -193,9 +193,20 @@ TestRegister.addApiTests([
             fine = (await op.run("https://fine.com/", [true, true, false, 25, ""])).verdict;
         assert.equal(bad.label, "Malicious");
         assert.equal(bad.score, 100);
-        assert.deepEqual(bad.reasons.map(reason => reason.points), [70, 25, 25, 15]);
+        assert.deepEqual(bad.reasons.map(reason => reason.points), [70, 25, 25, 25, 15]);
         assert.deepEqual(fine, {label: "Nothing found", score: 0, reasons: []});
     })),
+
+    it("SOC: triage counts failed sender authentication once", async () => {
+        const op = new TriageEmailAndLinks(),
+            reasons = async results => (await op.run(
+                `Authentication-Results: mx.corp.com; ${results}\nFrom: a@example.com\nSubject: x\n\nhello`, [false, false, false, 25, ""]
+            )).verdict.reasons.map(reason => reason.points);
+        assert.deepEqual(await reasons("spf=fail; dkim=none; dmarc=fail"), [25]);
+        assert.deepEqual(await reasons("spf=softfail; dkim=none"), [15]);
+        assert.deepEqual(await reasons("spf=fail; dkim=pass; dmarc=pass"), []);
+        assert.deepEqual(await reasons("spf=none; dkim=none; dmarc=none"), []);
+    }),
 
     it("SOC: triage shows a failed lookup", () => withFetch(() => [500, null], async () => {
         const op = new TriageEmailAndLinks(),
