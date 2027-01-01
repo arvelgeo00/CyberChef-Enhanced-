@@ -1,0 +1,304 @@
+/**
+ * Styles for the reports that the SOC operations produce. They work in every theme.
+ *
+ * @license Apache-2.0
+ */
+
+:root {
+    --soc-surface: #ffffff;
+    --soc-sunk: #f6f8fa;
+    --soc-ink: #15202b;
+    --soc-muted: #586675;
+    --soc-rule: #d6dde4;
+    --soc-rule-strong: #b9c3cd;
+    --soc-accent: #2253c3;
+    --soc-crit: #b8241a;
+    --soc-crit-bg: #fbe9e7;
+    --soc-warn: #a66200;
+    --soc-warn-bg: #fdf1dc;
+    --soc-good: #1d7349;
+    --soc-good-bg: #e4f3ea;
+    --soc-none: #5d6b79;
+    --soc-none-bg: #e7ebef;
+    --soc-band-crit: #b8241a;
+    --soc-band-warn: #9a5b00;
+    --soc-band-none: #46525e;
+}
+
+:root.dark,
+:root.solarizedDark,
+:root.workbenchDark {
+    --soc-surface: #151d25;
+    --soc-sunk: #111820;
+    --soc-ink: #e5ebf0;
+    --soc-muted: #94a2af;
+    --soc-rule: #26323d;
+    --soc-rule-strong: #364552;
+    --soc-accent: #7ea4ff;
+    --soc-crit: #ff7b6e;
+    --soc-crit-bg: #3a1714;
+    --soc-warn: #f3b04c;
+    --soc-warn-bg: #36260b;
+    --soc-good: #57c98f;
+    --soc-good-bg: #10301f;
+    --soc-none: #9aa7b3;
+    --soc-none-bg: #1e2831;
+    --soc-band-crit: #8f1e16;
+    --soc-band-warn: #8a5300;
+    --soc-band-none: #2c3843;
+}
+
+.soc-report {
+    container-type: inline-size;
+    display: grid;
+    gap: 12px;
+    padding: 8px 12px 16px 4px;
+    white-space: normal;
+    color: var(--soc-ink);
+    font: 400 14px/1.5 "Public Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.soc-report a {
+    color: var(--soc-accent);
+}
+
+.soc-report p,
+.soc-report ul {
+    margin: 0;
+}
+
+.soc-ioc {
+    font-family: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: .92em;
+    font-variant-ligatures: none;
+    overflow-wrap: anywhere;
+}
+
+.soc-muted {
+    color: var(--soc-muted);
+    font-size: 12.5px;
+}
+
+/* Verdict band */
+.soc-band {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(200px, 1fr);
+    gap: 14px 28px;
+    align-items: end;
+    padding: 18px 20px;
+    border-radius: 6px;
+    color: #fff;
+    background-color: var(--soc-band-none);
+}
+
+.soc-band.crit { background-color: var(--soc-band-crit); }
+.soc-band.warn { background-color: var(--soc-band-warn); }
+
+.soc-verdict {
+    font: 800 32px/1 "Archivo Variable", "Arial Narrow", system-ui, sans-serif;
+    font-stretch: 112%;
+    letter-spacing: -.01em;
+}
+
+.soc-band-meta {
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+.soc-score {
+    font: 800 32px/1 "Archivo Variable", "Arial Narrow", system-ui, sans-serif;
+    font-stretch: 90%;
+    font-variant-numeric: tabular-nums;
+}
+
+.soc-score small {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.soc-ruler {
+    position: relative;
+    display: flex;
+    height: 20px;
+    margin-top: 10px;
+}
+
+.soc-ruler i { display: block; height: 100%; }
+.soc-ruler i:nth-child(1) { flex: 30; background: rgba(255, 255, 255, .16); border-radius: 3px 0 0 3px; }
+.soc-ruler i:nth-child(2) { flex: 40; background: rgba(255, 255, 255, .28); }
+.soc-ruler i:nth-child(3) { flex: 30; background: rgba(255, 255, 255, .42); border-radius: 0 3px 3px 0; }
+
+.soc-ruler b {
+    position: absolute;
+    top: -4px;
+    width: 4px;
+    height: 28px;
+    border-radius: 2px;
+    background: #fff;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, .25);
+    transform: translateX(-2px);
+}
+
+.soc-zones {
+    display: flex;
+    margin-top: 6px;
+    font-size: 11.5px;
+}
+
+.soc-zones span:nth-child(1) { flex: 30; }
+.soc-zones span:nth-child(2) { flex: 40; }
+.soc-zones span:nth-child(3) { flex: 30; text-align: right; }
+
+/* Chips and pills */
+.soc-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.soc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border: 1px solid var(--soc-rule);
+    border-radius: 99px;
+    background-color: var(--soc-surface);
+    font-size: 12.5px;
+}
+
+.soc-chip::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--soc-rule-strong);
+}
+
+.soc-chip.good::before { background-color: var(--soc-good); }
+.soc-chip.warn::before { background-color: var(--soc-warn); }
+
+.soc-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 99px;
+    color: var(--soc-none);
+    background-color: var(--soc-none-bg);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.soc-pill.crit { color: var(--soc-crit); background-color: var(--soc-crit-bg); }
+.soc-pill.warn { color: var(--soc-warn); background-color: var(--soc-warn-bg); }
+.soc-pill.good { color: var(--soc-good); background-color: var(--soc-good-bg); }
+
+/* Panels */
+.soc-panel {
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--soc-rule);
+    border-radius: 6px;
+    background-color: var(--soc-surface);
+}
+
+.soc-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-bottom: 10px;
+}
+
+.soc-copyable {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+.soc-copy {
+    flex: none;
+    padding: 1px 8px;
+    border: 1px solid var(--soc-rule-strong);
+    border-radius: 6px;
+    color: var(--soc-ink);
+    background-color: var(--soc-surface);
+    font: 600 12px/1.5 "Public Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+    cursor: pointer;
+}
+
+.soc-copy:hover,
+.soc-copy:focus-visible { border-color: var(--soc-accent); color: var(--soc-accent); }
+.soc-copy.copied { border-color: var(--soc-good); color: var(--soc-good); }
+
+.soc-panel h2 {
+    margin: 0;
+    font: 650 15px/1.2 "Archivo Variable", "Arial Narrow", system-ui, sans-serif;
+    font-stretch: 88%;
+    letter-spacing: .01em;
+}
+
+.soc-item {
+    display: grid;
+    gap: 5px;
+    padding: 10px 0;
+    border-top: 1px solid var(--soc-rule);
+}
+
+.soc-item:first-of-type { padding-top: 0; border-top: 0; }
+.soc-item:last-child { padding-bottom: 0; }
+
+.soc-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+}
+
+.soc-item-head .soc-ioc { font-weight: 600; }
+
+.soc-why {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px 40px;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+    border-top: 1px solid var(--soc-rule);
+}
+
+.soc-why:first-of-type { border-top: 0; }
+.soc-why i { display: block; height: 10px; border-radius: 2px; background-color: var(--soc-crit); }
+.soc-why b { text-align: right; color: var(--soc-crit); font-variant-numeric: tabular-nums; }
+
+.soc-report table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.soc-report th {
+    padding: 0 10px 6px 0;
+    border-bottom: 1px solid var(--soc-rule-strong);
+    color: var(--soc-muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.soc-report td {
+    padding: 7px 10px 7px 0;
+    border-bottom: 1px solid var(--soc-rule);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.soc-report tr:last-child td { border-bottom: 0; }
+
+.soc-scroll { overflow-x: auto; }
+
+@container (max-width: 520px) {
+    .soc-band { grid-template-columns: minmax(0, 1fr); }
+    .soc-why { grid-template-columns: minmax(0, 1fr) 60px 36px; }
+}

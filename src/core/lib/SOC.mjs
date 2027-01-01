@@ -519,6 +519,31 @@ export function parseAddress(value) {
 }
 
 /**
+ * Reads the results that the receiving server added. Later headers may come from the sender.
+ *
+ * @param {Object[]} headers
+ * @returns {Object}
+ */
+export function parseAuthentication(headers) {
+    const value = getHeader(headers, "Authentication-Results"),
+        result = {server: "", spf: "", dkim: "", dmarc: ""};
+    if (value) {
+        const first = value.split(";")[0].trim();
+        result.server = first.includes("=") ? "" : first.split(/\s/)[0];
+        for (const method of ["spf", "dkim", "dmarc"]) {
+            const all = Array.from(value.matchAll(new RegExp(`(?:^|[;\\s])${method}\\s*=\\s*([a-z]+)`, "gi")), m => m[1].toLowerCase());
+            // A message can have several DKIM signatures, and one that passes is enough
+            result[method] = all.includes("pass") ? "pass" : all[0] || "";
+        }
+    }
+    if (!result.spf) {
+        const spf = /^\s*([a-z]+)/i.exec(getHeader(headers, "Received-SPF"));
+        if (spf) result.spf = spf[1].toLowerCase();
+    }
+    return result;
+}
+
+/**
  * Finds the domains and links in an email, or in any other text.
  *
  * @param {string} input

@@ -1498,6 +1498,35 @@ class OutputWaiter {
     }
 
     /**
+     * Handler for the copy buttons inside a report.
+     *
+     * @param {Event} e
+     */
+    async copyButtonClick(e) {
+        const button = e.target,
+            text = button.getAttribute("data-copy"),
+            lines = text.split("\n").length;
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch (err) {
+            // The clipboard API can be refused, for example on a plain http page
+            const area = document.createElement("textarea");
+            area.value = text;
+            document.body.appendChild(area);
+            area.select();
+            const copied = document.execCommand("copy");
+            area.remove();
+            if (!copied) {
+                this.app.alert("Sorry, the text could not be copied.", 3000);
+                return;
+            }
+        }
+        this.app.alert(lines > 1 ? `Copied ${lines} lines.` : "Copied.", 2000);
+        button.classList.add("copied");
+        setTimeout(() => button.classList.remove("copied"), 1500);
+    }
+
+    /**
      * Handler for switch click events.
      * Moves the current output into the input textarea.
      */

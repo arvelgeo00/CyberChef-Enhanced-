@@ -371,6 +371,28 @@ class ControlsWaiter {
 
 
     /**
+     * Handler for the SOC buttons in the banner. Loads the button's recipe and runs it.
+     *
+     * @param {Event} e
+     */
+    socActionClick(e) {
+        const button = e.target.closest("[data-soc-recipe]");
+        if (!button) return;
+
+        const {recipe} = SOC_RECIPES[parseInt(button.getAttribute("data-soc-recipe"), 10)];
+        this.app.setRecipeConfig(Utils.parseRecipeConfig(recipe));
+        $("#rec-list [data-toggle=popover]").popover();
+
+        // Give the report most of the height
+        this.app.ioSplitter.setSizes([25, 75]);
+        this.app.adjustComponentSizes();
+
+        // The new recipe triggers a delayed auto-bake, which would cancel a bake that is already running
+        setTimeout(() => this.manager.input.bakeAll(), 100);
+    }
+
+
+    /**
      * Loads the selected recipe and populates the Recipe with its operations.
      */
     loadButtonClick() {

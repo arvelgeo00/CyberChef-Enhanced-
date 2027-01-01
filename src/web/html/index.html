@@ -35,8 +35,10 @@
             "use strict";
 
             // Load theme before the preloader is shown
+            var preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "workbenchDark" : "workbench";
+            document.querySelector(":root").className = preferredTheme;
             try {
-                document.querySelector(":root").className = (JSON.parse(localStorage.getItem("options")) || {}).theme;
+                document.querySelector(":root").className = (JSON.parse(localStorage.getItem("options")) || {}).theme || preferredTheme;
             } catch (err) {
                 // LocalStorage access is denied by security settings
             }
@@ -147,10 +149,17 @@
         </button>
         <div tabindex="0" id="content-wrapper">
             <div id="banner" class="row">
-                <div class="col" style="text-align: left; padding-left: 10px;">
+                <div class="col" style="text-align: left; padding-left: 12px;">
+                    <span id="brand">CyberChef SOC</span>
                     <a href="#" data-toggle="modal" data-target="#download-modal" data-help-title="Downloading CyberChef" data-help="<p>CyberChef can be downloaded to run locally or hosted within your own network. It has no server-side component so all that is required is that the ZIP file is uncompressed and the files are accessible.</p><p>As a user, it is worth noting that unofficial versions of CyberChef could have been modified to introduce Input and/or Recipe exfiltration. We recommend always using the official, open source, up-to-date version of CyberChef hosted at <a href='https://gchq.github.io/CyberChef'>https://gchq.github.io/CyberChef</a> if accessible.</p><p>The Network tab in your browser's Developer console (F12) can be used to inspect the network requests made by a website. This can confirm that no data is uploaded when a CyberChef recipe is baked.</p>">Download CyberChef <i class="material-icons">file_download</i></a>
                 </div>
-                <div class="col-md-6" id="notice-wrapper">
+                <div id="soc-actions" role="group" aria-label="SOC tools">
+                    <button type="button" class="btn primary" data-soc-recipe="0" title="List the domains and links in the input, with their age and reputation. Sends domain names to their registries and to Cloudflare.">Investigate</button>
+                    <button type="button" class="btn" data-soc-recipe="2" title="Show the email's route, SPF, DKIM and DMARC. Nothing is sent out.">Headers</button>
+                    <button type="button" class="btn" data-soc-recipe="4" title="Undo the obfuscation of a PowerShell command. Nothing is sent out.">PowerShell</button>
+                    <button type="button" class="btn" data-soc-recipe="3" title="Unwrap Safe Links and similar, and defang the result. Nothing is sent out.">Clean links</button>
+                </div>
+                <div class="col" id="notice-wrapper">
                     <span id="notice">
                         <script type="text/javascript">
                             // Must be text/javascript rather than application/javascript otherwise IE won't recognise it...
@@ -442,6 +451,8 @@
                         <div class="form-group option-item">
                             <label for="theme" class="bmd-label-floating"> Theme (only supported in modern browsers)</label>
                             <select class="form-control" option="theme" id="theme">
+                                <option value="workbench">Workbench</option>
+                                <option value="workbenchDark">Workbench Dark</option>
                                 <option value="classic">Classic</option>
                                 <option value="dark">Dark</option>
                                 <option value="geocities">GeoCities</option>

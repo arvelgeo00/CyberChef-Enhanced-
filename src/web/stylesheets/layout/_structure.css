@@ -6,6 +6,10 @@
  * @license Apache-2.0
  */
 
+:root {
+    --banner-height: 30px;
+}
+
 body {
     overflow: hidden;
 }
@@ -20,7 +24,7 @@ body {
 
 #workspace-wrapper {
     position: absolute;
-    top: 30px;
+    top: var(--banner-height);
     bottom: 0;
     width: 100%;
 }

@@ -1,0 +1,389 @@
+/**
+ * Workbench theme definitions, light and dark. The look follows the IOC Workbench.
+ *
+ * @license Apache-2.0
+ */
+
+:root.workbench {
+    --primary-font-family: "Public Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --primary-font-colour: #15202b;
+    --primary-font-size: 14px;
+    --primary-line-height: 20px;
+
+    --fixed-width-font-family: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --fixed-width-font-colour: inherit;
+    --fixed-width-font-size: inherit;
+
+    --subtext-font-colour: #586675;
+    --subtext-font-size: 13px;
+
+    --primary-background-colour: #ffffff;
+    --secondary-background-colour: #f6f8fa;
+
+    --primary-border-colour: #d6dde4;
+    --secondary-border-colour: #d6dde4;
+
+    --title-colour: #15202b;
+    --title-weight: 650;
+    --title-background-colour: #ffffff;
+
+    --banner-font-colour: #586675;
+    --banner-bg-colour: #eef1f4;
+    --banner-url-colour: #2253c3;
+
+    --category-list-font-colour: #15202b;
+
+    --loader-background-colour: #d6dde4;
+    --loader-outer-colour: #2253c3;
+    --loader-middle-colour: #b8241a;
+    --loader-inner-colour: #a66200;
+
+
+    /* Operation colours */
+    --op-list-operation-font-colour: #15202b;
+    --op-list-operation-bg-colour: #ffffff;
+    --op-list-operation-border-colour: #d6dde4;
+
+    --rec-list-operation-font-colour: #15202b;
+    --rec-list-operation-bg-colour: #ffffff;
+    --rec-list-operation-border-colour: #d6dde4;
+
+    --selected-operation-font-color: #2253c3;
+    --selected-operation-bg-colour: #e3ebfb;
+    --selected-operation-border-colour: #2253c3;
+
+    --breakpoint-font-colour: #b8241a;
+    --breakpoint-bg-colour: #fbe9e7;
+    --breakpoint-border-colour: #b8241a;
+
+    --disabled-font-colour: #586675;
+    --disabled-bg-colour: #e7ebef;
+    --disabled-border-colour: #b9c3cd;
+
+    --fc-operation-font-colour: #a66200;
+    --fc-operation-bg-colour: #fdf1dc;
+    --fc-operation-border-colour: #a66200;
+
+    --fc-breakpoint-operation-font-colour: #b8241a;
+    --fc-breakpoint-operation-bg-colour: #fbe9e7;
+    --fc-breakpoint-operation-border-colour: #b8241a;
+
+
+    /* Operation arguments */
+    --op-title-font-weight: 600;
+    --arg-font-colour: #15202b;
+    --arg-background: #f6f8fa;
+    --arg-border-colour: #b9c3cd;
+    --arg-disabled-background: #e7ebef;
+    --arg-label-colour: #586675;
+
+
+    /* Operation buttons */
+    --disable-icon-colour: #586675;
+    --disable-icon-selected-colour: #b8241a;
+    --breakpoint-icon-colour: #586675;
+    --breakpoint-icon-selected-colour: #b8241a;
+
+
+    /* Buttons */
+    --btn-default-font-colour: #15202b;
+    --btn-default-bg-colour: #ffffff;
+    --btn-default-border-colour: #b9c3cd;
+
+    --btn-default-hover-font-colour: #15202b;
+    --btn-default-hover-bg-colour: #f6f8fa;
+    --btn-default-hover-border-colour: #2253c3;
+
+    --btn-success-font-colour: #ffffff;
+    --btn-success-bg-colour: #2253c3;
+    --btn-success-border-colour: #2253c3;
+
+    --btn-success-hover-font-colour: #ffffff;
+    --btn-success-hover-bg-colour: #1b43a0;
+    --btn-success-hover-border-colour: #1b43a0;
+
+
+    /* Highlighter colours */
+    --hl1: #ffe9a3;
+    --hl2: #cfdcf8;
+    --hl3: #fbe9e7;
+    --hl4: #fdf1dc;
+    --hl5: #e4f3ea;
+
+
+    /* Scrollbar */
+    --scrollbar-track: #f6f8fa;
+    --scrollbar-thumb: #b9c3cd;
+    --scrollbar-hover: #586675;
+
+
+    /* Misc. */
+    --drop-file-border-colour: #2253c3;
+    --table-border-colour: #d6dde4;
+    --popover-background: #ffffff;
+    --popover-border-colour: #b9c3cd;
+    --code-background: #e3ebfb;
+    --code-font-colour: #2253c3;
+    --input-highlight-colour: #2253c3;
+    --input-border-colour: #b9c3cd;
+}
+
+:root.workbenchDark {
+    color-scheme: dark;
+    --primary-font-family: "Public Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --primary-font-colour: #e5ebf0;
+    --primary-font-size: 14px;
+    --primary-line-height: 20px;
+
+    --fixed-width-font-family: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --fixed-width-font-colour: inherit;
+    --fixed-width-font-size: inherit;
+
+    --subtext-font-colour: #94a2af;
+    --subtext-font-size: 13px;
+
+    --primary-background-colour: #151d25;
+    --secondary-background-colour: #111820;
+
+    --primary-border-colour: #26323d;
+    --secondary-border-colour: #26323d;
+
+    --title-colour: #e5ebf0;
+    --title-weight: 650;
+    --title-background-colour: #151d25;
+
+    --banner-font-colour: #94a2af;
+    --banner-bg-colour: #0e141a;
+    --banner-url-colour: #7ea4ff;
+
+    --category-list-font-colour: #e5ebf0;
+
+    --loader-background-colour: #26323d;
+    --loader-outer-colour: #7ea4ff;
+    --loader-middle-colour: #ff7b6e;
+    --loader-inner-colour: #f3b04c;
+
+
+    /* Operation colours */
+    --op-list-operation-font-colour: #e5ebf0;
+    --op-list-operation-bg-colour: #151d25;
+    --op-list-operation-border-colour: #26323d;
+
+    --rec-list-operation-font-colour: #e5ebf0;
+    --rec-list-operation-bg-colour: #151d25;
+    --rec-list-operation-border-colour: #26323d;
+
+    --selected-operation-font-color: #7ea4ff;
+    --selected-operation-bg-colour: #1b2a4a;
+    --selected-operation-border-colour: #7ea4ff;
+
+    --breakpoint-font-colour: #ff7b6e;
+    --breakpoint-bg-colour: #3a1714;
+    --breakpoint-border-colour: #ff7b6e;
+
+    --disabled-font-colour: #94a2af;
+    --disabled-bg-colour: #1e2831;
+    --disabled-border-colour: #364552;
+
+    --fc-operation-font-colour: #f3b04c;
+    --fc-operation-bg-colour: #36260b;
+    --fc-operation-border-colour: #f3b04c;
+
+    --fc-breakpoint-operation-font-colour: #ff7b6e;
+    --fc-breakpoint-operation-bg-colour: #3a1714;
+    --fc-breakpoint-operation-border-colour: #ff7b6e;
+
+
+    /* Operation arguments */
+    --op-title-font-weight: 600;
+    --arg-font-colour: #e5ebf0;
+    --arg-background: #111820;
+    --arg-border-colour: #364552;
+    --arg-disabled-background: #1e2831;
+    --arg-label-colour: #94a2af;
+
+
+    /* Operation buttons */
+    --disable-icon-colour: #94a2af;
+    --disable-icon-selected-colour: #ff7b6e;
+    --breakpoint-icon-colour: #94a2af;
+    --breakpoint-icon-selected-colour: #ff7b6e;
+
+
+    /* Buttons */
+    --btn-default-font-colour: #e5ebf0;
+    --btn-default-bg-colour: #151d25;
+    --btn-default-border-colour: #364552;
+
+    --btn-default-hover-font-colour: #e5ebf0;
+    --btn-default-hover-bg-colour: #111820;
+    --btn-default-hover-border-colour: #7ea4ff;
+
+    --btn-success-font-colour: #0e141a;
+    --btn-success-bg-colour: #7ea4ff;
+    --btn-success-border-colour: #7ea4ff;
+
+    --btn-success-hover-font-colour: #0e141a;
+    --btn-success-hover-bg-colour: #a3beff;
+    --btn-success-hover-border-colour: #a3beff;
+
+
+    /* Highlighter colours */
+    --hl1: #5a4708;
+    --hl2: #1b2a4a;
+    --hl3: #3a1714;
+    --hl4: #36260b;
+    --hl5: #10301f;
+
+
+    /* Scrollbar */
+    --scrollbar-track: #111820;
+    --scrollbar-thumb: #364552;
+    --scrollbar-hover: #94a2af;
+
+
+    /* Misc. */
+    --drop-file-border-colour: #7ea4ff;
+    --table-border-colour: #26323d;
+    --popover-background: #151d25;
+    --popover-border-colour: #364552;
+    --code-background: #1b2a4a;
+    --code-font-colour: #7ea4ff;
+    --input-highlight-colour: #7ea4ff;
+    --input-border-colour: #364552;
+}
+
+
+/* Shape and type, shared by both */
+:root[class^="workbench"] {
+    --banner-height: 52px;
+    --display-font-family: "Archivo Variable", "Arial Narrow", system-ui, sans-serif;
+    --workbench-radius: 6px;
+
+    /* Ligatures would change how the input and output characters look */
+    font-variant-ligatures: none;
+}
+
+:root[class^="workbench"] #content-wrapper {
+    background-color: var(--banner-bg-colour);
+}
+
+:root[class^="workbench"] #workspace-wrapper {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    padding-top: 12px;
+}
+
+:root[class^="workbench"] #brand {
+    font: 800 18px/1 var(--display-font-family);
+    font-stretch: 75%;
+    letter-spacing: .02em;
+    color: var(--primary-font-colour);
+}
+
+:root[class^="workbench"] #soc-actions .btn {
+    padding: 8px 12px;
+    border: 1px solid var(--btn-default-border-colour);
+    border-radius: var(--workbench-radius);
+}
+
+:root[class^="workbench"] #soc-actions .btn:hover {
+    border-color: var(--btn-default-hover-border-colour);
+}
+
+:root[class^="workbench"] #soc-actions .btn.primary,
+:root[class^="workbench"] #soc-actions .btn.primary:hover {
+    color: var(--btn-success-font-colour);
+    background-color: var(--btn-success-bg-colour);
+    border-color: var(--btn-success-border-colour);
+}
+
+:root[class^="workbench"] #operations,
+:root[class^="workbench"] #recipe,
+:root[class^="workbench"] #input,
+:root[class^="workbench"] #output {
+    background-color: var(--primary-background-colour);
+    border: 1px solid var(--primary-border-colour);
+    border-radius: var(--workbench-radius);
+}
+
+:root[class^="workbench"] #recipe,
+:root[class^="workbench"] #input {
+    overflow: hidden;
+}
+
+/* Their borders keep collapsed panes from reaching zero width, which would push the output off the page */
+:root[class^="workbench"] .output-maximised #operations,
+:root[class^="workbench"] .output-maximised #recipe,
+:root[class^="workbench"] .output-maximised #input {
+    border-width: 0;
+}
+
+:root[class^="workbench"] .gutter {
+    background-color: var(--banner-bg-colour);
+}
+
+:root[class^="workbench"] .title {
+    font-family: var(--display-font-family);
+    font-stretch: 88%;
+    font-size: 15px;
+    letter-spacing: .01em;
+    border-radius: var(--workbench-radius) var(--workbench-radius) 0 0;
+}
+
+:root[class^="workbench"] .title label {
+    color: inherit;
+}
+
+:root[class^="workbench"] .pane-controls .btn.bmd-btn-icon {
+    color: var(--subtext-font-colour);
+}
+
+:root[class^="workbench"] .pane-controls .btn.bmd-btn-icon:hover {
+    color: var(--banner-url-colour);
+}
+
+:root[class^="workbench"] .category-title {
+    font-weight: 600;
+    background-color: var(--primary-background-colour);
+}
+
+:root[class^="workbench"] .category-title[href='#catSOC'],
+:root[class^="workbench"] .category-title:hover {
+    color: var(--banner-url-colour);
+}
+
+:root[class^="workbench"] .op-list .operation {
+    padding: 8px 10px 8px 18px;
+}
+
+:root[class^="workbench"] .op-list .operation:hover {
+    color: var(--selected-operation-font-color);
+    background-color: var(--selected-operation-bg-colour);
+    filter: none;
+}
+
+:root[class^="workbench"] #rec-list .operation {
+    margin: 10px 10px 0;
+    border: 1px solid var(--rec-list-operation-border-colour);
+    border-radius: var(--workbench-radius);
+}
+
+:root[class^="workbench"] #controls .btn {
+    border-radius: var(--workbench-radius);
+    font-weight: 600;
+    text-transform: none;
+}
+
+:root[class^="workbench"] :focus-visible {
+    outline: 2px solid var(--banner-url-colour);
+    outline-offset: 2px;
+}
+
+:root[class^="workbench"] .cm-content:focus-visible,
+:root[class^="workbench"] #content-wrapper:focus-visible,
+:root[class^="workbench"] .form-control:focus-visible {
+    outline: none;
+}

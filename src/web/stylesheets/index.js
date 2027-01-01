@@ -13,5 +13,10 @@ import "highlight.js/styles/vs.css";
 import "bootstrap-material-design/dist/css/bootstrap-material-design.css";
 import "bootstrap-colorpicker/dist/css/bootstrap-colorpicker.css";
 
+/* Fonts for the Workbench theme */
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/public-sans/wght.css";
+import "@fontsource-variable/jetbrains-mono/wght.css";
+
 /* CyberChef styles */
 import "./index.css";

@@ -8,13 +8,49 @@
 
 #banner {
     position: absolute;
-    height: 30px;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    height: var(--banner-height);
     width: 100%;
     line-height: 30px;
     border-bottom: 1px solid var(--primary-border-colour);
     color: var(--banner-font-colour);
     background-color: var(--banner-bg-colour);
     margin: 0;
+}
+
+#banner .col {
+    white-space: nowrap;
+}
+
+#brand {
+    margin-right: 14px;
+    font-weight: bold;
+}
+
+#soc-actions {
+    display: flex;
+    flex: none;
+    gap: 6px;
+}
+
+#soc-actions .btn {
+    margin: 0;
+    padding: 3px 10px;
+    border: 1px solid var(--btn-default-border-colour);
+    color: var(--btn-default-font-colour);
+    background-color: var(--btn-default-bg-colour);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-transform: none;
+}
+
+@media (max-width: 1180px) {
+    #notice-wrapper {
+        display: none;
+    }
 }
 
 #banner i {
