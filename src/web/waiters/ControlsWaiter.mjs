@@ -4,6 +4,7 @@
  * @license Apache-2.0
  */
 
+import { SOC_RECIPES } from "../SOCRecipes.mjs";
 import Utils from "../../core/Utils.mjs";
 import { eolSeqToCode } from "../utils/editorUtils.mjs";
 
@@ -304,10 +305,22 @@ class ControlsWaiter {
             loadNameEl.appendChild(opt);
         }
 
+        // Add the built-in SOC recipes after the user's own
+        const group = document.createElement("optgroup");
+        group.label = "SOC recipes";
+        SOC_RECIPES.forEach((recipe, n) => {
+            const opt = document.createElement("option");
+            opt.value = `soc-${n}`;
+            opt.textContent = recipe.name;
+            group.appendChild(opt);
+        });
+        loadNameEl.querySelectorAll("optgroup").forEach(el => el.remove());
+        loadNameEl.appendChild(group);
+
         // Populate textarea with first recipe
         const loadText = document.getElementById("load-text");
         const evt = new Event("change");
-        loadText.value = savedRecipes.length ? savedRecipes[0].recipe : "";
+        loadText.value = savedRecipes.length ? savedRecipes[0].recipe : SOC_RECIPES[0].recipe;
         loadText.dispatchEvent(evt);
     }
 
@@ -318,7 +331,13 @@ class ControlsWaiter {
     loadDeleteClick() {
         if (!this.app.isLocalStorageAvailable()) return false;
 
-        const id = parseInt(document.getElementById("load-name").value, 10);
+        const selected = document.getElementById("load-name").value;
+        if (selected.startsWith("soc-")) {
+            this.app.alert("Built-in recipes cannot be deleted.", 3000);
+            return false;
+        }
+
+        const id = parseInt(selected, 10);
         const rawSavedRecipes = localStorage.savedRecipes ?
             JSON.parse(localStorage.savedRecipes) : [];
 
@@ -336,6 +355,11 @@ class ControlsWaiter {
         if (!this.app.isLocalStorageAvailable()) return false;
 
         const el = e.target;
+        if (el.value.startsWith("soc-")) {
+            document.getElementById("load-text").value = SOC_RECIPES[parseInt(el.value.slice(4), 10)].recipe;
+            return;
+        }
+
         const savedRecipes = localStorage.savedRecipes ?
             JSON.parse(localStorage.savedRecipes) : [];
         const id = parseInt(el.value, 10);

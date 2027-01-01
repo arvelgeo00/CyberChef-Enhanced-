@@ -4,6 +4,23 @@
         "ops": []
     },
     {
+        "name": "SOC",
+        "ops": [
+            "Triage Email and Links",
+            "Unwrap Protected Links",
+            "Analyse Email Headers",
+            "Deobfuscate PowerShell",
+            "Defang URL",
+            "Fang URL",
+            "Defang IP Addresses",
+            "Extract URLs",
+            "Extract domains",
+            "Extract IP addresses",
+            "Extract email addresses",
+            "Extract hashes"
+        ]
+    },
+    {
         "name": "Data format",
         "ops": [
             "To Hexdump",

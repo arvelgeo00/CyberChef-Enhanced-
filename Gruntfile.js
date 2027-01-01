@@ -148,6 +148,22 @@ module.exports = function (grunt) {
                 },
                 plugins: [
                     new webpack.DefinePlugin(BUILD_CONSTANTS),
+                    // Wraps each operation module, so that the app also works when it is opened from
+                    // disk. See src/web/ModuleLoader.mjs. This has to run after the code is minified
+                    // and before it is compressed.
+                    new webpack.BannerPlugin({
+                        banner: "(function(m,n){if(typeof importScripts===\"function\")m.call(self);else(window.chefModules=window.chefModules||{})[n]=\"(\"+m+\").call(self)\"})(function(){",
+                        raw: true,
+                        include: /^modules\//,
+                        stage: webpack.Compilation.PROCESS_ASSETS_STAGE_SUMMARIZE
+                    }),
+                    new webpack.BannerPlugin({
+                        banner: ({chunk}) => `},${JSON.stringify(chunk.name.replace("modules/", ""))});`,
+                        raw: true,
+                        footer: true,
+                        include: /^modules\//,
+                        stage: webpack.Compilation.PROCESS_ASSETS_STAGE_SUMMARIZE
+                    }),
                     new HtmlWebpackPlugin({
                         filename: "index.html",
                         template: "./src/web/html/index.html",
